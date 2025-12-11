@@ -1,17 +1,87 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CyberGuard{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* Custom Pulse for Highlights used in Quiz */
+        @keyframes highlightPulse {
+            0% { background-color: rgba(254, 202, 202, 0); }
+            50% { background-color: rgba(254, 202, 202, 1); }
+            100% { background-color: rgba(254, 202, 202, 0.5); }
+        }
+        .reveal-suspicious {
+            animation: highlightPulse 1s ease-out forwards;
+            border: 2px dashed #ef4444;
+            padding: 2px;
+            border-radius: 4px;
+            background-color: rgba(254, 202, 202, 0.5);
+            position: relative;
+            cursor: help;
+            z-index: 1;
+        }
+        .reveal-suspicious::after {
+            content: "!";
+            position: absolute;
+            top: -10px; right: -10px;
+            background: #ef4444; color: white;
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            text-align: center; font-size: 12px; font-weight: bold; line-height: 20px;
+            z-index: 10;
+        }
+        .reveal-suspicious:hover::before {
+            content: attr(data-reason);
+            position: absolute;
+            bottom: 100%; left: 50%;
+            transform: translateX(-50%);
+            margin-bottom: 12px;
+            background-color: #1e293b; color: #fff;
+            padding: 8px 12px; border-radius: 6px;
+            font-size: 12px; font-weight: 500;
+            width: max-content; max-width: 250px;
+            text-align: center; white-space: normal;
+            z-index: 100;
+            pointer-events: none;
+        }
+        #suspect-from.reveal-suspicious:hover::before {
+            bottom: auto; top: 100%; margin-top: 12px; margin-bottom: 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen font-sans flex flex-col">
 
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
-    </head>
-    <body>
-        {% block body %}{% endblock %}
-    </body>
+<!-- Shared Navigation -->
+<nav class="bg-slate-900 text-white p-4 shadow-lg sticky top-0 z-50">
+    <div class="container mx-auto flex justify-between items-center">
+        <div class="flex items-center space-x-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span class="text-xl font-bold tracking-tight">CyberGuard</span>
+        </div>
+        <div class="hidden md:flex space-x-6 text-sm">
+            <a href="{{ path('app_dashboard') }}" class="hover:text-emerald-400 transition {% if app.request.get('_route') == 'app_dashboard' %}text-emerald-400 border-b-2 border-emerald-400 pb-1{% endif %}">Dashboard</a>
+            <a href="#" class="hover:text-emerald-400 transition">Training</a>
+            <a href="#" class="hover:text-emerald-400 transition">Blog</a>
+            <a href="#" class="hover:text-emerald-400 transition">Forum</a>
+        </div>
+        <div class="flex items-center space-x-4">
+            {% if user_score is defined %}
+                <span class="text-slate-400 text-sm">Score: <span id="score-display" class="text-white font-bold">{{ user_score|number_format }}</span></span>
+            {% endif %}
+            <div class="h-8 w-8 rounded-full bg-emerald-600 flex items-center justify-center text-xs font-bold border-2 border-emerald-400">JD</div>
+        </div>
+    </div>
+</nav>
+
+{% block body %}{% endblock %}
+
+</body>
 </html>
